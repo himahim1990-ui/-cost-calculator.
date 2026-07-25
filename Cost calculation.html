@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آلة حساب تكاليف الإنتاج — صناعة الملابس الجاهزة</title>
+<style>
+  :root {
+    --kimi-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --kimi-color-text-primary: #1a1a1a;
+    --kimi-color-text-secondary: #4a4a4a;
+    --kimi-color-text-tertiary: #737373;
+    --kimi-color-text-quaternary: #a3a3a3;
+    --kimi-color-surface: #ffffff;
+    --kimi-color-surface-muted: #f5f5f5;
+    --kimi-color-surface-raised: #fafafa;
+    --kimi-color-surface-strong: #e5e5e5;
+    --kimi-color-border: #e5e5e5;
+    --kimi-color-danger: #dc2626;
+    --kimi-color-positive: #16a34a;
+    --kimi-color-warning: #d97706;
+    --kimi-color-accent: #2563eb;
+    --kimi-chart-1: #2563eb;
+    --kimi-chart-2: #dc2626;
+    --kimi-chart-3: #16a34a;
+    --kimi-chart-4: #7c3aed;
+    --kimi-chart-5: #737373;
+    --t-micro: 60ms;
+    --t-fast: 120ms;
+    --t-normal: 200ms;
+    --t-slow: 300ms;
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --kimi-color-text-primary: #f5f5f5;
+      --kimi-color-text-secondary: #a3a3a3;
+      --kimi-color-text-tertiary: #737373;
+      --kimi-color-text-quaternary: #525252;
+      --kimi-color-surface: #171717;
+      --kimi-color-surface-muted: #262626;
+      --kimi-color-surface-raised: #1f1f1f;
+      --kimi-color-surface-strong: #404040;
+      --kimi-color-border: #333333;
+      --kimi-color-danger: #ef4444;
+      --kimi-color-positive: #22c55e;
+      --kimi-color-warning: #f59e0b;
+      --kimi-color-accent: #3b82f6;
+      --kimi-chart-1: #3b82f6;
+      --kimi-chart-2: #ef4444;
+      --kimi-chart-3: #22c55e;
+      --kimi-chart-4: #a78bfa;
+      --kimi-chart-5: #a3a3a3;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--kimi-font-sans);
+    background: var(--kimi-color-surface);
+    color: var(--kimi-color-text-primary);
+    line-height: 1.5;
+    padding: 24px 16px;
+  }
+  #acc-widget {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  #acc-widget input, #acc-widget select {
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .acc-card {
+    border: 1px solid var(--kimi-color-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: transparent;
+  }
+  .acc-card-title {
+    font-size: 17px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .acc-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .acc-field {
+    flex: 1;
+    min-width: 140px;
+  }
+  .acc-field label {
+    display: block;
+    font-size: 13px;
+    color: var(--kimi-color-text-secondary);
+    margin-bottom: 4px;
+  }
+  .acc-field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--kimi-color-border);
+    border-radius: 10px;
+    background: var(--kimi-color-surface);
+    color: var(--kimi-color-text-primary);
+    font-size: 15px;
+    outline: none;
+    transition: border-color var(--t-fast) var(--ease-out);
+  }
+  .acc-field input:focus {
+    border-color: var(--kimi-color-text-primary);
+  }
+  .acc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    background: rgba(22, 163, 74, 0.12);
+    color: var(--kimi-color-positive);
+  }
+  .acc-result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .acc-result-box {
+    border: 1px solid var(--kimi-color-border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .acc-result-box .label {
+    font-size: 12px;
+    color: var(--kimi-color-text-tertiary);
+    margin-bottom: 6px;
+  }
+  .acc-result-box .value {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .acc-result-box .sub {
+    font-size: 11px;
+    color: var(--kimi-color-text-quaternary);
+    margin-top: 4px;
+  }
+  .acc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--kimi-color-text-primary);
+    background: var(--kimi-color-text-primary);
+    color: var(--kimi-color-surface);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity var(--t-fast) var(--ease-out);
+  }
+  .acc-btn:hover { opacity: 0.85; }
+  .acc-btn-secondary {
+    background: transparent;
+    color: var(--kimi-color-text-primary);
+  }
+  .acc-btn-secondary:hover { background: var(--kimi-color-surface-muted); }
+  .acc-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .acc-hero {
+    font-size: 36px;
+    font-weight: 500;
+    text-align: center;
+    margin: 8px 0 16px;
+  }
+  .acc-hero-sub {
+    text-align: center;
+    font-size: 14px;
+    color: var(--kimi-color-text-secondary);
+    margin-bottom: 20px;
+  }
+  .acc-divider {
+    height: 1px;
+    background: var(--kimi-color-border);
+    margin: 12px 0;
+  }
+  .acc-row-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .acc-row-actions button {
+    background: transparent;
+    border: 1px solid var(--kimi-color-border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--kimi-color-text-secondary);
+    transition: all var(--t-fast) var(--ease-out);
+  }
+  .acc-row-actions button:hover {
+    border-color: var(--kimi-color-danger);
+    color: var(--kimi-color-danger);
+  }
+  .acc-material-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .acc-material-row .acc-field { min-width: 100px; }
+  .acc-material-row .acc-field:first-child { flex: 2; }
+  .acc-material-row .acc-field:nth-child(2),
+  .acc-material-row .acc-field:nth-child(3) { flex: 1.2; }
+  .acc-pie-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .acc-pie-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .acc-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .acc-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .acc-positive { color: var(--kimi-color-positive); }
+  .acc-danger { color: var(--kimi-color-danger); }
+  .acc-warning { color: var(--kimi-color-warning); }
+  .acc-accent { color: var(--kimi-color-accent); }
+
+  .acc-footer {
+    border: 1px solid var(--kimi-color-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .acc-footer-name {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .acc-footer-role {
+    font-size: 13px;
+    color: var(--kimi-color-text-secondary);
+    margin-bottom: 12px;
+  }
+  .acc-footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .acc-footer-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--kimi-color-text-primary);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid var(--kimi-color-border);
+    border-radius: 8px;
+    transition: all var(--t-fast) var(--ease-out);
+  }
+  .acc-footer-links a:hover {
+    background: var(--kimi-color-surface-muted);
+    border-color: var(--kimi-color-text-primary);
+  }
+  @media (max-width: 480px) {
+    .acc-hero { font-size: 26px; }
+    .acc-result-box .value { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="acc-widget">
+
+<div class="acc-hero">آلة حساب تكاليف الإنتاج</div>
+<div class="acc-hero-sub">صناعة الملابس الجاهزة — دقة محاسبية ١٠٠٪</div>
+
+<!-- المواد الخام -->
+<div class="acc-card">
+  <div class="acc-card-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    تكاليف المواد الخام
+  </div>
+  <div id="materials-list"></div>
+  <div class="acc-actions">
+    <button class="acc-btn acc-btn-secondary" onclick="addMaterial()">+ إضافة مادة خام</button>
+  </div>
+</div>
+
+<!-- الأجور المباشرة -->
+<div class="acc-card">
+  <div class="acc-card-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    الأجور المباشرة
+  </div>
+  <div class="acc-row">
+    <div class="acc-field">
+      <label>الزمن المستغرق (ساعة)</label>
+      <input type="number" id="labor-hours" step="0.01" value="0.5" oninput="calc()">
+    </div>
+    <div class="acc-field">
+      <label>أجر الساعة (جنية)</label>
+      <input type="number" id="labor-rate" step="0.01" value="25" oninput="calc()">
+    </div>
+  </div>
+</div>
+
+<!-- التكاليف غير المباشرة -->
+<div class="acc-card">
+  <div class="acc-card-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    التكاليف غير المباشرة
+  </div>
+  <div class="acc-row">
+    <div class="acc-field">
+      <label>إجمالي التكاليف غير المباشرة (جنية)</label>
+      <input type="number" id="indirect-total" step="0.01" value="50000" oninput="calc()">
+    </div>
+    <div class="acc-field">
+      <label>إجمالي ساعات العمل المباشرة (ساعة)</label>
+      <input type="number" id="indirect-hours" step="0.01" value="2000" oninput="calc()">
+    </div>
+  </div>
+</div>
+
+<!-- التكلفة المعيارية -->
+<div class="acc-card">
+  <div class="acc-card-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    التكلفة المعيارية (المخططة)
+  </div>
+  <div class="acc-row">
+    <div class="acc-field">
+      <label>تكلفة القطعة المعيارية (جنية)</label>
+      <input type="number" id="std-cost" step="0.01" value="0" oninput="calc()">
+    </div>
+  </div>
+</div>
+
+<div class="acc-actions">
+  <button class="acc-btn" onclick="calc()">حساب التكاليف</button>
+  <button class="acc-btn acc-btn-secondary" onclick="resetAll()">إعادة تعيين</button>
+</div>
+
+<div class="acc-divider"></div>
+
+<!-- النتائج -->
+<div class="acc-card" style="border-color: var(--kimi-color-text-primary);">
+  <div class="acc-card-title" style="justify-content: center;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    نتائج التحليل
+  </div>
+  <div class="acc-result-grid">
+    <div class="acc-result-box">
+      <div class="label">تكلفة المواد</div>
+      <div class="value" id="res-materials">0.00</div>
+      <div class="sub">جنية</div>
+    </div>
+    <div class="acc-result-box">
+      <div class="label">الأجر المباشر</div>
+      <div class="value" id="res-labor">0.00</div>
+      <div class="sub">جنية</div>
+    </div>
+    <div class="acc-result-box">
+      <div class="label">حصة التكاليف غير المباشرة</div>
+      <div class="value" id="res-indirect">0.00</div>
+      <div class="sub">جنية</div>
+    </div>
+    <div class="acc-result-box" style="border-color: var(--kimi-color-text-primary); background: var(--kimi-color-surface-muted);">
+      <div class="label">تكلفة القطعة الواحدة</div>
+      <div class="value" id="res-unit">0.00</div>
+      <div class="sub">جنية</div>
+    </div>
+  </div>
+
+  <div class="acc-divider"></div>
+
+  <div style="text-align: center; margin-bottom: 8px;">
+    <span class="acc-chip" id="deviation-chip" style="display:none;">الانحراف</span>
+  </div>
+  <div class="acc-result-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="acc-result-box">
+      <div class="label">التكلفة الفعلية</div>
+      <div class="value" id="res-actual">0.00</div>
+      <div class="sub">جنية</div>
+    </div>
+    <div class="acc-result-box">
+      <div class="label">التكلفة المعيارية</div>
+      <div class="value" id="res-standard">0.00</div>
+      <div class="sub">جنية</div>
+    </div>
+    <div class="acc-result-box">
+      <div class="label">الانحراف</div>
+      <div class="value" id="res-deviation">0.00</div>
+      <div class="sub" id="res-deviation-sub">—</div>
+    </div>
+  </div>
+
+  <div class="acc-divider"></div>
+
+  <div class="acc-pie-wrap">
+    <svg id="cost-pie" width="160" height="160" viewBox="0 0 160 160"></svg>
+    <div class="acc-pie-legend" id="pie-legend"></div>
+  </div>
+</div>
+
+<!-- Footer / Credits -->
+<div class="acc-footer">
+  <div class="acc-footer-name">تطوير وإعداد: ENG / IBRAHIM EL SAYED IBRAHIM</div>
+  <div class="acc-footer-role">Operations Manager — Apparel Production Planning & Scheduling</div>
+  <div class="acc-footer-links">
+    <a href="https://www.linkedin.com/in/ibrahim-mohamed-%F0%9F%87%AA%F0%9F%87%AC-%F0%9F%87%B0%F0%9F%87%BF-pmp-438b4b1a2/" target="_blank" rel="noopener noreferrer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+      LinkedIn
+    </a>
+    <a href="https://wa.me/201018983277" target="_blank" rel="noopener noreferrer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+</div>
+
+</div>
+
+<script>
+let materialCount = 0;
+const defaultMaterials = [
+  { name: "القماش", qty: 1.5, price: 45 },
+  { name: "الأزرار", qty: 6, price: 0.5 },
+  { name: "السحاب", qty: 0.3, price: 8 }
+];
+
+function addMaterial(name, qty, price) {
+  materialCount++;
+  const id = materialCount;
+  const div = document.createElement('div');
+  div.className = 'acc-material-row';
+  div.id = 'mat-row-' + id;
+  div.innerHTML = `
+    <div class="acc-field"><label>المادة</label><input type="text" class="mat-name" value="${name || ''}" placeholder="مثال: قماش" oninput="calc()"></div>
+    <div class="acc-field"><label>الكمية</label><input type="number" class="mat-qty" step="0.01" value="${qty || 0}" oninput="calc()"></div>
+    <div class="acc-field"><label>سعر الوحدة</label><input type="number" class="mat-price" step="0.01" value="${price || 0}" oninput="calc()"></div>
+    <div class="acc-row-actions"><button onclick="removeMaterial(${id})">حذف</button></div>
+  `;
+  document.getElementById('materials-list').appendChild(div);
+}
+
+function removeMaterial(id) {
+  const el = document.getElementById('mat-row-' + id);
+  if (el) el.remove();
+  calc();
+}
+
+function resetAll() {
+  document.getElementById('materials-list').innerHTML = '';
+  materialCount = 0;
+  defaultMaterials.forEach(m => addMaterial(m.name, m.qty, m.price));
+  document.getElementById('labor-hours').value = 0.5;
+  document.getElementById('labor-rate').value = 25;
+  document.getElementById('indirect-total').value = 50000;
+  document.getElementById('indirect-hours').value = 2000;
+  document.getElementById('std-cost').value = 0;
+  calc();
+}
+
+function fmt(n) {
+  return (n || 0).toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calc() {
+  let materialsTotal = 0;
+  const rows = document.querySelectorAll('.acc-material-row');
+  rows.forEach(row => {
+    const qty = parseFloat(row.querySelector('.mat-qty').value) || 0;
+    const price = parseFloat(row.querySelector('.mat-price').value) || 0;
+    materialsTotal += qty * price;
+  });
+
+  const laborHours = parseFloat(document.getElementById('labor-hours').value) || 0;
+  const laborRate = parseFloat(document.getElementById('labor-rate').value) || 0;
+  const laborTotal = laborHours * laborRate;
+
+  const indirectTotal = parseFloat(document.getElementById('indirect-total').value) || 0;
+  const indirectHours = parseFloat(document.getElementById('indirect-hours').value) || 0;
+  let indirectRate = 0;
+  if (indirectHours > 0) indirectRate = indirectTotal / indirectHours;
+  const indirectShare = indirectRate * laborHours;
+
+  const unitCost = materialsTotal + laborTotal + indirectShare;
+
+  const stdCost = parseFloat(document.getElementById('std-cost').value) || 0;
+  const deviation = unitCost - stdCost;
+
+  document.getElementById('res-materials').textContent = fmt(materialsTotal);
+  document.getElementById('res-labor').textContent = fmt(laborTotal);
+  document.getElementById('res-indirect').textContent = fmt(indirectShare);
+  document.getElementById('res-unit').textContent = fmt(unitCost);
+  document.getElementById('res-actual').textContent = fmt(unitCost);
+  document.getElementById('res-standard').textContent = fmt(stdCost);
+  document.getElementById('res-deviation').textContent = fmt(deviation);
+
+  const devEl = document.getElementById('res-deviation');
+  const devSub = document.getElementById('res-deviation-sub');
+  const chip = document.getElementById('deviation-chip');
+
+  if (stdCost > 0) {
+    chip.style.display = 'inline-flex';
+    if (deviation > 0) {
+      devEl.className = 'value acc-danger';
+      devSub.textContent = 'أعلى من المعيار (تكلفة زائدة)';
+      chip.style.background = 'rgba(220, 38, 38, 0.12)';
+      chip.style.color = 'var(--kimi-color-danger)';
+    } else if (deviation < 0) {
+      devEl.className = 'value acc-positive';
+      devSub.textContent = 'أقل من المعيار (توفير)';
+      chip.style.background = 'rgba(22, 163, 74, 0.12)';
+      chip.style.color = 'var(--kimi-color-positive)';
+    } else {
+      devEl.className = 'value';
+      devSub.textContent = 'مطابق للمعيار';
+      chip.style.background = 'rgba(115, 115, 115, 0.12)';
+      chip.style.color = 'var(--kimi-color-text-tertiary)';
+    }
+  } else {
+    chip.style.display = 'none';
+    devEl.className = 'value';
+    devSub.textContent = '—';
+  }
+
+  drawPie(materialsTotal, laborTotal, indirectShare);
+}
+
+function drawPie(materials, labor, indirect) {
+  const svg = document.getElementById('cost-pie');
+  const legend = document.getElementById('pie-legend');
+  const total = materials + labor + indirect;
+  if (total <= 0) {
+    svg.innerHTML = '<text x="80" y="85" text-anchor="middle" fill="var(--kimi-color-text-quaternary)" font-size="12">لا توجد بيانات</text>';
+    legend.innerHTML = '';
+    return;
+  }
+
+  const colors = ['var(--kimi-chart-1)', 'var(--kimi-chart-2)', 'var(--kimi-chart-3)'];
+  const labels = ['المواد الخام', 'الأجور المباشرة', 'التكاليف غير المباشرة'];
+  const values = [materials, labor, indirect];
+  const cx = 80, cy = 80, r = 60;
+
+  let startAngle = -0.5 * Math.PI;
+  let paths = '';
+  let legendHTML = '';
+
+  values.forEach((val, i) => {
+    const angle = (val / total) * 2 * Math.PI;
+    const endAngle = startAngle + angle;
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+    const largeArc = angle > Math.PI ? 1 : 0;
+    const d = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+    paths += `<path d="${d}" fill="${colors[i]}" stroke="var(--kimi-color-surface)" stroke-width="2"/>`;
+    const pct = ((val / total) * 100).toFixed(1);
+    legendHTML += `<div class="acc-legend-item"><div class="acc-legend-dot" style="background:${colors[i]}"></div><span>${labels[i]}: ${pct}%</span></div>`;
+    startAngle = endAngle;
+  });
+
+  paths += `<circle cx="${cx}" cy="${cy}" r="32" fill="var(--kimi-color-surface)"/>`;
+  paths += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="var(--kimi-color-text-primary)" font-size="13" font-weight="500">${((total).toFixed(0))}</text>`;
+  paths += `<text x="${cx}" y="${cy + 18}" text-anchor="middle" fill="var(--kimi-color-text-quaternary)" font-size="9">إجمالي</text>`;
+
+  svg.innerHTML = paths;
+  legend.innerHTML = legendHTML;
+}
+
+resetAll();
+</script>
+
+</body>
+</html>
